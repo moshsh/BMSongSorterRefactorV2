@@ -1,0 +1,10 @@
+extends layout
+
+block content
+  h1= title
+  p Welcome to #{title}
+  hover-tilt(tilt-factor="1.5" scale-factor="1.1")
+    div.card
+      img(src="/img/10BMY.jpg" alt="Song cover")
+
+  script(type="module" src="/js/hover-tilt.js")
