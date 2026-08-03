@@ -9,6 +9,9 @@ var usersRouter = require('./routes/users');
 
 var app = express();
 
+const Database = require('better-sqlite3');
+const db = new Database('./allsongs.db');
+
 // view engine setup
 app.set('views', path.join(__dirname, 'views'));
 app.set('view engine', 'pug');
@@ -39,3 +42,8 @@ app.use(function(err, req, res, next) {
 });
 
 module.exports = app;
+
+console.log('Database connected');
+const songs = db.prepare('SELECT * FROM songs').all();
+
+console.log(songs);
