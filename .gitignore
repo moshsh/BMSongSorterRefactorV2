@@ -368,3 +368,5 @@ database.db
 *.db-wal
 *.db-shm
 CHANGELOG.md
+*.esproj
+*.sln
