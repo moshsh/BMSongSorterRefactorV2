@@ -1,0 +1,131 @@
+.sort-container {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3rem;
+    margin-top: 3rem;
+    width: 100%;
+}
+
+.song-column {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+    .song-column h2 {
+        font-size: 2rem;
+        color: #ffd54f;
+        text-shadow: 0 0 8px #ff9800, 0 0 20px #ff0000;
+        height: 4.8rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+    }
+
+
+/* Card button wrapper */
+.card-button {
+    display: block;
+    width: min(320px, 100%);
+    padding: 0;
+    margin: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    font: inherit;
+    appearance: none;
+}
+
+
+/* Actual card */
+.sort-card {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    border-radius: 20px;
+    transition: filter .2s ease, box-shadow .2s ease;
+}
+
+    .sort-card img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+
+/* Hover / keyboard interaction */
+.card-button:hover .sort-card {
+    filter: brightness(1.15);
+    box-shadow: 0 0 25px rgba(255, 152, 0, .8);
+}
+
+.card-button:focus-visible .sort-card {
+    outline: 3px solid #ffd54f;
+    outline-offset: 6px;
+}
+
+
+/* =========================
+   Tablet
+   ========================= */
+
+@media (max-width: 900px) {
+
+    .sort-container {
+        grid-template-columns: 1fr;
+        gap: 2.5rem;
+    }
+
+    .song-column h2 {
+        font-size: 1.6rem;
+        height: auto;
+        min-height: 3.5rem;
+    }
+
+    .card-button {
+        width: min(320px, 85vw);
+    }
+}
+
+
+/* =========================
+   Mobile
+   ========================= */
+
+@media (max-width: 480px) {
+
+    .sort-container {
+        margin-top: 2rem;
+        gap: 2rem;
+    }
+
+    .song-column {
+        gap: 1rem;
+    }
+
+        .song-column h2 {
+            font-size: 1rem;
+            letter-spacing: .05em;
+            padding: 0 .5rem;
+        }
+
+    .card-button {
+        width: 90vw;
+        max-width: 280px;
+    }
+
+    .sort-card {
+        border-radius: 15px;
+    }
+
+    .kanji {
+        font-size: .75rem;
+    }
+
+    .subtitle,
+    .tagline {
+        display: none;
+    }
+}

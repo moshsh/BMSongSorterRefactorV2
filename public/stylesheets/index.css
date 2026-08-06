@@ -1,0 +1,205 @@
+/* Moving background */
+@keyframes move {
+    from {
+        transform: translateX(0);
+    }
+
+    to {
+        transform: translateX(-150px);
+    }
+}
+
+
+/* Tilt container */
+.tilt-container {
+    width: min(300px, 90vw);
+    aspect-ratio: 1 / 1;
+}
+
+
+hover-tilt {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    background: transparent;
+    --hover-tilt-glare-intensity: 0;
+    --hover-tilt-shadow-blur: 0;
+}
+
+
+/* Card layout */
+.card-grid {
+    width: 100%;
+    margin: 3rem auto;
+}
+
+.card-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.row-select {
+    width: 24px;
+    height: 24px;
+    cursor: pointer;
+    accent-color: #39ff14;
+    flex-shrink: 0;
+}
+
+.row-cards {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+
+/* Tilt padding */
+.card-grid hover-tilt {
+    display: block;
+    padding: .75rem;
+}
+
+
+/* Cards */
+.card {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #111;
+    isolation: isolate;
+    cursor: pointer;
+}
+
+    .card::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border: 6px solid transparent;
+        border-radius: 12px;
+        pointer-events: none;
+        z-index: 2;
+    }
+
+    .card.selected::before {
+        border-color: #39ff14;
+        box-shadow: 0 0 10px #39ff14, 0 0 25px rgba(57,255,20,.7);
+    }
+
+
+    .card img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+
+
+    /* Ripple effect */
+    .card::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient( circle at center, rgba(255,255,255,.35) 0%, rgba(255,255,255,.15) 15%, transparent 45% );
+        opacity: 0;
+        transform: scale(0);
+        pointer-events: none;
+    }
+
+    .card:hover::after {
+        animation: ripple .7s ease-out;
+    }
+
+
+@keyframes ripple {
+
+    0% {
+        opacity: .8;
+        transform: scale(0);
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(2.5);
+    }
+}
+
+
+/* =========================
+   Tablet
+   ========================= */
+
+@media (max-width: 1000px) {
+
+    .row-cards {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+
+/* =========================
+   Mobile
+   ========================= */
+
+@media (max-width: 700px) {
+
+    .card-grid {
+        margin: 2rem auto;
+    }
+
+    .card-row {
+        align-items: flex-start;
+        gap: .6rem;
+    }
+
+    .row-select {
+        width: 20px;
+        height: 20px;
+        margin-top: .5rem;
+    }
+
+    .row-cards {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: .5rem;
+    }
+
+    .card-grid hover-tilt {
+        padding: .3rem;
+    }
+
+    .card {
+        border-radius: 10px;
+    }
+
+        .card::before {
+            border-width: 4px;
+        }
+
+        /* Disable hover ripple on touch screens */
+        .card:hover::after {
+            animation: none;
+        }
+}
+
+
+/* =========================
+   Small phones
+   ========================= */
+
+@media (max-width: 480px) {
+
+    .row-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .card-row {
+        gap: .4rem;
+    }
+
+    .row-select {
+        width: 18px;
+        height: 18px;
+    }
+}
