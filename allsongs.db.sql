@@ -81,10 +81,10 @@ INSERT INTO "songs" VALUES (57,'METAL FORTH',7,'My Queen (feat. Spiritbox)',NULL
 INSERT INTO "songs" VALUES (58,'METAL FORTH',8,'Algorism',NULL,'ALGO-METAL,NORiMETAL','MEGMETAL','03:37');
 INSERT INTO "songs" VALUES (59,'METAL FORTH',9,'METALI!! (feat. Tom Morello)',NULL,'METAL-NIKI,RYU-METAL,NORiMETAL','MEGMETAL','03:28');
 INSERT INTO "songs" VALUES (60,'METAL FORTH',10,'White Flame ー白炎ー','SU-METAL','T-METAL,KISTUNE OF METAL GOD,Mish-Mosh','tatsuoMETAL,kyotoMETAL','04:25');
-INSERT INTO "songs_images" VALUES (0,'https://www.asmart.jp/images/product/10006480/pftTxBRuEaQx69WKzEkWYpDjNKavFg6t.jpg');
+INSERT INTO "songs_images" VALUES (0,'/img/bm01.jpg');
 INSERT INTO "songs_images" VALUES (1,'https://www.asmart.jp/images/product/10005673/Lh4RDko5xtMiAphEHTgccD7uk7eawtRM.jpg');
-INSERT INTO "songs_images" VALUES (2,'https://www.asmart.jp/images/product/10006480/pftTxBRuEaQx69WKzEkWYpDjNKavFg6t.jpg');
-INSERT INTO "songs_images" VALUES (3,'https://www.asmart.jp/images/product/10006480/pftTxBRuEaQx69WKzEkWYpDjNKavFg6t.jpg');
+INSERT INTO "songs_images" VALUES (2,'/img/bm01.jpg');
+INSERT INTO "songs_images" VALUES (3,'/img/bm01.jpg');
 INSERT INTO "songs_images" VALUES (4,'https://www.asmart.jp/images/product/10005673/Lh4RDko5xtMiAphEHTgccD7uk7eawtRM.jpg');
 INSERT INTO "songs_images" VALUES (5,'https://www.asmart.jp/images/product/10004495/NmL5uDNxYFwvFfKSfAWW5R1qvK9VwWkT.jpg');
 INSERT INTO "songs_images" VALUES (11,'https://www.asmart.jp/images/product/10004801/wJacTpEXdCMX8QqnCvnyJsZ7Q5366jvy.jpg');

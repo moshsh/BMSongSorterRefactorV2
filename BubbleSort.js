@@ -1,10 +1,15 @@
 
 const db = require("./Database");
 class BubbleSort {
-    constructor(state) {       
+    constructor(state,start) {       
         console.log("constructor called");
         console.dir(state, { depth: 5 });
-            this.loadState(state);
+        if (start) {
+            this.loadState(state, start);
+            this.loadState(state, false);
+        } else {
+            this.loadState(state, false);
+        }
             return;        
     }
 
@@ -15,7 +20,8 @@ class BubbleSort {
         if (this.state.finished) {
             return null;
         }
-        console.log('CC is: ' + this.state);
+        console.log('getCC called, CC is: ');
+        console.dir(this.state, { depth: 5 });
         let leftId = this.state.songs[this.state.j];
         let rightId = this.state.songs[this.state.j + 1];
         console.log("leftId:", leftId);
@@ -45,51 +51,47 @@ class BubbleSort {
      * leftWins = false -> swap songs
      */
     choose(leftWins) {
+        console.log("choose method called with " + leftWins);
+        const next = structuredClone(this.state);
+
         if (this.state.finished) {
             return;
         }
 
-        if (!leftWins) {
-            const categories = this.state.categories;
+        const iterationNumber = this.state.i;
+        const roundNumber = this.state.j;
 
-            [categories[this.state.j], categories[this.state.j + 1]] = [
-                categories[this.state.j + 1],
-                categories[this.state.j]
-            ];
+        const leftSongId = this.state.songs[roundNumber];
+        const rightSongId = this.state.songs[roundNumber + 1];
 
-            this.state.swapped = true;
+
+        next.record[leftSongId] ??= {};
+        next.record[leftSongId][rightSongId] = leftWins;
+
+        if (leftWins) {
+            next.songs[roundNumber] = rightSongId;
+            next.songs[roundNumber + 1] = leftSongId;
+            next.swapped = true;
+        } else {
+            next.swapped = false;
         }
 
-        return this.advance();
-    }
+        next.j = roundNumber + 1;
 
-    /**
-     * Advances the bubble sort state.
-     */
-    advance() {
-        const s = this.state;
 
-        s.j++;
+        const end = next.songs.length - 1 - next.i;
 
-        // End of current pass
-        if (s.j >= s.songs.length - s.i - 1) {
-
-            // Already sorted
-            if (!s.swapped) {
-                s.finished = true;
-                return;
-            }
-
-            s.i++;
-            s.j = 0;
-            s.swapped = false;
-
-            // Entire array sorted
-            if (s.i >= s.songs.length - 1) {
-                s.finished = true;
+        if (next.j >= end) {
+            if (!next.swapped) {
+                next.finished = true;
+            } else {
+                next.i++;
+                next.j = 0;
+                next.swapped = false;
             }
         }
-        return this.state;
+        this.state = next;
+        return next;
     }
 
     /**
@@ -103,7 +105,7 @@ class BubbleSort {
      * Returns the current ordering.
      */
     getSortedSongs() {
-        return [...this.state.categories];
+        return [...this.state.songs];
     }
 
     /**
@@ -125,17 +127,24 @@ class BubbleSort {
     /**
      * Loads state from an object or JSON string.
      */
-    loadState(state) {
-        const names = state.categories.map(category => category.name);
-        state.songs ??= db.getSongIds(names);
-        const songs = state.songs;
-        console.log('categories = ' + names);
-        console.log('i = ' + state.i);
-        console.log('j = ' + state.j);
-        console.log('swapped = ' + state.swapped);
-        console.log('finished = ' + state.finished);
-        console.log('songs = ' + songs);
+    loadState(state,start) {
+        console.log("load state called with start = " + start);
+        console.dir(state, { depth: 5 });
+
+        const names = state.categories.map(category => category.name);       
+        if (start) {
+            console.log('start scenario encountered, start is ' + start)
+            state.songs = db.getSongIds(names);
+            state.record = [];
+        }
+        console.log('passed songs and record intialiser')
+        console.dir(state, { depth: 5 });
         this.state = state;
+        console.log('passed state updater, this.state is: ')
+        console.dir(this.state, { depth: 5 });
+
+        console.log('passed songs updater, state is: ')
+        console.dir(state, { depth: 5 });
     }
 }
 

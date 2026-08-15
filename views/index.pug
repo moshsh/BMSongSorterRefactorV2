@@ -81,8 +81,8 @@ html(lang="ja")
               name: card.dataset.song
           }));
 
-        if (selectedCategories.length < 2) {
-          alert("Select at least two albums/categories!");
+        if (selectedCategories.length < 1) {
+          alert("Select at least one album/category!");
           return;
         }
 
@@ -91,7 +91,7 @@ html(lang="ja")
           i: 0,
           j: 0,
           swapped: false,
-          finished: selectedCategories.length <= 1
+          finished: false
         };
 
         const encoded = btoa(JSON.stringify(state))
@@ -99,7 +99,7 @@ html(lang="ja")
           .replace(/\//g, "_")
           .replace(/=+$/, "");
 
-        window.location.href = `/sort/${encoded}`;
+        window.location.href = `/sort/${encoded}?start=true`;
       });    
     footer
       | 鋼 • 炎 • 栄光

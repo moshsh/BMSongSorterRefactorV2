@@ -22,7 +22,6 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use('/', indexRouter);
 app.use('/sort', sortRouter);
 
-module.exports = app;
 
 // catch 404 and forward to error handler
 app.use(function (req, res, next) {
@@ -40,4 +39,6 @@ app.use(function (err, req, res, next) {
     console.error(err.stack);
     res.render('error');
 });
+
+module.exports = app;
 
