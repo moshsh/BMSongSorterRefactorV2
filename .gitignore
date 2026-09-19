@@ -370,3 +370,5 @@ database.db
 CHANGELOG.md
 *.esproj
 *.sln
+allsongs.db.sql
+allsongs_v2.db
