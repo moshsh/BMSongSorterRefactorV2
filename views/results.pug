@@ -23,10 +23,11 @@ html(lang="ja")
         .divider
 
         p.tagline
-          | The warriors have fallen.
+          | Ping @moshmate on discord.gg/babymetal
           br
-          | Behold the songs worthy of glory.
-
+          | With issues and suggestions
+        button#copy-results(type="button")
+            | Copy Results
 
         //- =====================================================
         //- TOP 3 PODIUM
@@ -235,8 +236,7 @@ html(lang="ja")
     //- CONTROLS
     //- =========================================================
 
-    button#copy-results(type="button")
-      | Copy Results
+
 
     script#results-data(type="application/json")!= JSON.stringify(songs)
     script(type="module" src="/js/results-client.js")

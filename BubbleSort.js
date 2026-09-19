@@ -181,7 +181,7 @@ class BubbleSort {
             next.j++;
         }
         this.state = next;
-        return next;
+        return this;
     }
 
     /**

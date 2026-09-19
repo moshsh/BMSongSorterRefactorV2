@@ -810,7 +810,7 @@ copyButton.addEventListener("click", async () => {
          */
 
         copyButton.textContent =
-            "Copied!";
+            "Copied Image!";
 
         setTimeout(() => {
 
