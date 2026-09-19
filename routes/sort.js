@@ -46,85 +46,125 @@ router.get('/:state', function (req, res) {
         if (sorter.state.record.length > 0) {
             sorter.state.record = [];
             let serialized = sorter.serialize();
+            state = Buffer
+                .from(serialized)
+                .toString("base64url");
+            res.redirect(`/sort/${state}`);
+        }
+
+        const names = sorter.state.categories;
+        
+        let latestSongList = Database.getSongIds(names);
+        let additionalSongs = latestSongList.filter(x => !sorter.state.songs.includes(x));
+        if (additionalSongs.length > 0) {            
+            console.log('New Songs Detected... ' + additionalSongs)
+            sorter.state.finished = false;
+            sorter.state.additionalSongs = additionalSongs;
+            sorter.state.binaryIteration = 1;
+            sorter.state.binaryKey = null;
+            sorter.state.binaryLeft = 0;
+            sorter.state.binaryRight = 0;
+            sorter.state.binaryMid = null;
+            sorter.state.binaryInsertAt = null;
+            sorter.state.binaryPhase = "start";
+        } else {
+            let songs = sorter.getSortedSongs();
+            songs = songs.reverse();
+            console.log("Results #1");
+            let results = songs.map(id => ({
+                id,
+                name: Database.getSongName(id),
+                image: Database.getSongImage(id),
+                album: Database.getSongAlbum(id)
+            }));
+            console.dir(results, { depth: 5 });
+            return res.render('results', {
+                title: "天下一メタル武道会",
+                songs: results
+            });
+        }
+    }
+    let comparison = null;
+    if (sorter.state.additionalSongs === undefined) {
+        comparison = sorter.getCurrentComparison();
+        console.log('current comparison retrieved successfully...');
+        console.dir(sorter, { depth: 5 });
+        console.dir(comparison, { depth: 5 });
+        console.log('checking if comparison has been made before...');
+        let left = sorter.state.record?.[comparison.left.id]?.[comparison.right.id];
+        let right = sorter.state.record?.[comparison.right.id]?.[comparison.left.id];
+
+        if (left !== undefined) {
+            console.log('Determined that comparison has already been made (left record == ' + left + ') ...');
+            console.dir(sorter, { depth: 5 });
+            sorter.choose(left);
+
+            let serialized = sorter.serialize();
+
+            console.log("serialized:");
+            console.log(serialized);
+            console.log("type:", typeof serialized);
+            console.log("isBuffer:", Buffer.isBuffer(serialized));
+
             let state = Buffer
                 .from(serialized)
                 .toString("base64url");
-            return res.redirect(`/sort/${state}`);
+
+            console.log("encoded state:", state);
+
+            let decoded = Buffer
+                .from(state, "base64url")
+                .toString("utf8");
+
+            console.log("decoded state:", decoded);
+
+           return res.redirect(`/sort/${state}`);
+        } else if (right !== undefined) {
+            console.log('Determined that comparison has already been made (right record == ' + right + ') ...');
+            console.dir(sorter, { depth: 5 });
+            sorter.choose(right);
+
+            let serialized = sorter.serialize();
+
+            console.log("serialized:");
+            console.log(serialized);
+            console.log("type:", typeof serialized);
+            console.log("isBuffer:", Buffer.isBuffer(serialized));
+
+            let state = Buffer
+                .from(serialized)
+                .toString("base64url");
+
+            console.log("encoded state:", state);
+
+            let decoded = Buffer
+                .from(state, "base64url")
+                .toString("utf8");
+
+            console.log("decoded state:", decoded);
+
+           return res.redirect(`/sort/${state}`);
         }
-        let songs = sorter.getSortedSongs();
-        songs = songs.reverse();
-        let results = songs.map(id => ({
-            id,
-            name: Database.getSongName(id),
-            image: Database.getSongImage(id)
-        }));
-        return res.render('results', {
-            title: "天下一メタル武道会",
-            songs: results
-        });
-    }
-    
-    let comparison = sorter.getCurrentComparison();
-    console.log('current comparison retrieved successfully...');
-    console.dir(sorter, { depth: 5 });
-    console.dir(comparison, { depth: 5 });
-    console.log('checking if comparison has been made before...');
-    let left = sorter.state.record?.[comparison.left.id]?.[comparison.right.id];
-    let right = sorter.state.record?.[comparison.right.id]?.[comparison.left.id];
-
-    if (left !== undefined) {
-        console.log('Determined that comparison has already been made (left record == ' + left + ') ...');
-        console.dir(sorter, { depth: 5 });
-        sorter.choose(left);
-
-        let serialized = sorter.serialize();
-
-        console.log("serialized:");
-        console.log(serialized);
-        console.log("type:", typeof serialized);
-        console.log("isBuffer:", Buffer.isBuffer(serialized));
-
-        let state = Buffer
-            .from(serialized)
-            .toString("base64url");
-
-        console.log("encoded state:", state);
-
-        let decoded = Buffer
-            .from(state, "base64url")
-            .toString("utf8");
-
-        console.log("decoded state:", decoded);
-
-        res.redirect(`/sort/${state}`);
-    } else if (right !== undefined) {
-        console.log('Determined that comparison has already been made (right record == ' + right + ') ...');
-        console.dir(sorter, { depth: 5 });
-        sorter.choose(right);
-
-        let serialized = sorter.serialize();
-
-        console.log("serialized:");
-        console.log(serialized);
-        console.log("type:", typeof serialized);
-        console.log("isBuffer:", Buffer.isBuffer(serialized));
-
-        let state = Buffer
-            .from(serialized)
-            .toString("base64url");
-
-        console.log("encoded state:", state);
-
-        let decoded = Buffer
-            .from(state, "base64url")
-            .toString("utf8");
-
-        console.log("decoded state:", decoded);
-
-        res.redirect(`/sort/${state}`);
-    }
-
-    
+    } else {
+        //---- Additional Songs flow --- //
+        if (sorter.state.binaryIteration >= sorter.state.songs.length) {
+            sorter.state.finished = true;
+            let songs = sorter.getSortedSongs();
+            songs = songs.reverse();
+            console.log("Results #2");
+            let results = songs.map(id => ({
+                id,
+                name: Database.getSongName(id),
+                image: Database.getSongImage(id),
+                album: Database.getSongAlbum(id)
+            }));
+            return res.render('results', {
+                title: "天下一メタル武道会",
+                songs: results
+            });
+        }
+        comparison = sorter.getCurrentComparison();
+    }   
 
     let newState = sorter.serialize();
     console.log('about to render new sort page with new state: ' + newState);

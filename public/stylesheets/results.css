@@ -1,21 +1,217 @@
+/* =========================================================
+   TOP 3 PODIUM
+   ========================================================= */
+
 .top-results {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
     gap: 1.5rem;
     width: 100%;
-    max-width: 1100px;
-    margin: 2rem auto;
+    max-width: 1000px;
+    margin: 5rem auto 6rem;
+    /* Allows the podium to have some breathing room */
+    padding: 0 1rem;
+    box-sizing: border-box;
 }
 
+
+/* =========================================================
+   INDIVIDUAL PODIUM POSITIONS
+   ========================================================= */
+
 .top-result {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    flex: 1;
+    max-width: 260px;
     text-align: center;
 }
 
-    .top-result .rank {
-        font-size: 2rem;
-        font-weight: bold;
-        margin-bottom: 0.75rem;
+
+    /* =========================================================
+   CARD
+   ========================================================= */
+
+    .top-result .card-button {
+        position: relative;
+        z-index: 2;
     }
+
+    .top-result .result-card {
+        position: relative;
+        z-index: 2;
+    }
+
+
+    /* Make 1st place slightly larger */
+    .top-result.first-place .result-card {
+        transform: scale(1.08);
+    }
+
+
+    /* =========================================================
+   SONG INFO
+   ========================================================= */
+
+    .top-result .song-info {
+        position: relative;
+        z-index: 3;
+        margin-top: 1.25rem;
+        width: 100%;
+    }
+
+        .top-result .song-info h2 {
+            margin: 0;
+            font-size: 1.2rem;
+            overflow-wrap: anywhere;
+        }
+
+
+    /* =========================================================
+   RANK
+   ========================================================= */
+
+    .top-result .rank {
+        margin: 0 0 0.4rem;
+        font-size: 2rem;
+        font-weight: 800;
+        line-height: 1;
+    }
+
+    .top-result.first-place .rank {
+        font-size: 3rem;
+    }
+
+
+/* =========================================================
+   PODIUM BLOCK
+   ========================================================= */
+
+.podium-block {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    width: 100%;
+    margin-top: 1rem;
+    box-sizing: border-box;
+    /* Keeps the number above the block visually */
+    padding-top: 0.75rem;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-bottom: none;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 0 20px rgba(0, 0, 0, 0.25);
+}
+
+
+/* 2nd place podium */
+.top-result.second-place .podium-block {
+    height: 110px;
+}
+
+
+/* 1st place podium */
+.top-result.first-place .podium-block {
+    height: 180px;
+}
+
+
+/* 3rd place podium */
+.top-result.third-place .podium-block {
+    height: 75px;
+}
+
+
+/* =========================================================
+   PODIUM NUMBERS
+   ========================================================= */
+
+.podium-number {
+    font-size: 2.5rem;
+    font-weight: 900;
+    line-height: 1;
+}
+
+
+/* Make 1st number larger */
+.top-result.first-place .podium-number {
+    font-size: 3.5rem;
+}
+
+
+/* =========================================================
+   PODIUM BASE
+   ========================================================= */
+
+.podium-block::after {
+    content: "";
+    position: absolute;
+    left: -6px;
+    right: -6px;
+    bottom: -6px;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.18);
+}
+
+
+/* =========================================================
+   1ST PLACE EMPHASIS
+   ========================================================= */
+
+.top-result.first-place {
+    z-index: 3;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 700px) {
+    .top-results {
+        gap: 0.75rem;
+        margin-top: 3rem;
+    }
+
+    .top-result {
+        max-width: 30%;
+    }
+
+        .top-result .song-info h2 {
+            font-size: 0.9rem;
+        }
+
+        .top-result .rank {
+            font-size: 1.5rem;
+        }
+
+        .top-result.first-place .rank {
+            font-size: 2.25rem;
+        }
+
+        .top-result.second-place .podium-block {
+            height: 80px;
+        }
+
+        .top-result.first-place .podium-block {
+            height: 130px;
+        }
+
+        .top-result.third-place .podium-block {
+            height: 55px;
+        }
+
+    .podium-number {
+        font-size: 1.75rem;
+    }
+
+    .top-result.first-place .podium-number {
+        font-size: 2.5rem;
+    }
+}
 
 .result-card {
     overflow: hidden;
@@ -35,43 +231,153 @@
     overflow-wrap: anywhere;
 }
 
-/* Remaining results */
+/* =========================================================
+   REMAINING RESULTS — 3 COLUMN GRID
+   ========================================================= */
 
-.results-table-container {
+.results-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
     width: 100%;
-    max-width: 800px;
-    margin: 2rem auto;
-    overflow-x: auto;
+    max-width: 1000px;
+    margin: 3rem auto;
+    box-sizing: border-box;
 }
 
-.results-table {
-    width: 100%;
-    border-collapse: collapse;
-    text-align: left;
+
+.result-grid-item {
+    position: relative;
+    min-height: 120px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 1.25rem;
+    box-sizing: border-box;
+    overflow: hidden;
+    background-size: cover;
+    background-position: center;
+    border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
-    .results-table th,
-    .results-table td {
-        padding: 0.7rem 1rem;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+
+    /* Dark overlay so text remains readable */
+    .result-grid-item::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.55);
+        z-index: 0;
     }
 
-    .results-table th {
-        font-weight: bold;
+
+    /* Rank */
+    .result-grid-item .rank {
+        position: relative;
+        z-index: 1;
+        font-size: 1.5rem;
+        font-weight: 800;
     }
 
-    .results-table .rank {
-        width: 5rem;
-        text-align: center;
-    }
 
-    .results-table .song-name {
+    /* Song name */
+    .result-grid-item .song-name {
+        position: relative;
+        z-index: 1;
+        font-size: 1rem;
+        font-weight: 600;
         overflow-wrap: anywhere;
     }
+
+
+/* =========================================================
+   CAPTURE GRID
+   ========================================================= */
+
+.capture-results-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    width: 100%;
+    max-width: 1000px;
+    margin: 3rem auto;
+}
+
+
+.capture-grid-item {
+    position: relative;
+    min-height: 120px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 1.25rem;
+    box-sizing: border-box;
+    overflow: hidden;
+    background-size: cover;
+    background-position: center;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+
+    .capture-grid-item::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.55);
+        z-index: 0;
+    }
+
+
+    .capture-grid-item .rank,
+    .capture-grid-item .song-name {
+        position: relative;
+        z-index: 1;
+    }
+
+
+    .capture-grid-item .rank {
+        font-size: 1.5rem;
+        font-weight: 800;
+    }
+
+
+    .capture-grid-item .song-name {
+        font-size: 1rem;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 700px) {
+    .results-grid,
+    .capture-results-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+
+@media (max-width: 450px) {
+    .results-grid,
+    .capture-results-grid {
+        grid-template-columns: 1fr;
+    }
+}
+/* =========================================================
+   Results Area
+   ========================================================= */
 
 #results-to-save {
     width: 100%;
 }
+
+
+/* =========================================================
+   Save Button
+   ========================================================= */
 
 #save-results {
     display: block;
@@ -87,6 +393,11 @@
         cursor: wait;
     }
 
+
+/* =========================================================
+   Capture Area
+   ========================================================= */
+
 #results-capture {
     position: fixed;
     left: -10000px;
@@ -98,9 +409,160 @@
     box-sizing: border-box;
 }
 
-/* Mobile */
+/* =========================================================
+   CAPTURE / EXPORT PODIUM
+   ========================================================= */
+
+.capture-top-results {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 1.5rem;
+    width: 100%;
+    max-width: 1000px;
+    margin: 5rem auto 6rem;
+    padding: 0 1rem;
+    box-sizing: border-box;
+}
+
+
+.capture-result {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+    max-width: 260px;
+    text-align: center;
+    position: relative;
+}
+
+
+    .capture-result img {
+        display: block;
+        width: 100%;
+        height: auto;
+        position: relative;
+        z-index: 2;
+    }
+
+
+    .capture-result h2 {
+        width: 100%;
+        margin: 1.25rem 0 0;
+        font-size: 1.2rem;
+        overflow-wrap: anywhere;
+    }
+
+
+/* =========================================================
+   CAPTURE PODIUM BLOCKS
+   ========================================================= */
+
+.capture-podium-block {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    width: 100%;
+    margin-top: 1rem;
+    padding-top: 0.75rem;
+    box-sizing: border-box;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-bottom: none;
+}
+
+
+.capture-result.second-place .capture-podium-block {
+    height: 110px;
+}
+
+
+.capture-result.first-place .capture-podium-block {
+    height: 180px;
+}
+
+
+.capture-result.third-place .capture-podium-block {
+    height: 75px;
+}
+
+
+/* =========================================================
+   CAPTURE PODIUM NUMBERS
+   ========================================================= */
+
+.capture-podium-number {
+    font-size: 2.5rem;
+    font-weight: 900;
+    line-height: 1;
+}
+
+
+.capture-result.first-place .capture-podium-number {
+    font-size: 3.5rem;
+}
+
+
+/* Bottom edge */
+.capture-podium-block::after {
+    content: "";
+    position: absolute;
+    left: -6px;
+    right: -6px;
+    bottom: -6px;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.18);
+}
+
+
+/* =========================================================
+   RESPONSIVE CAPTURE
+   ========================================================= */
 
 @media (max-width: 700px) {
+    .capture-top-results {
+        gap: 0.75rem;
+        margin-top: 3rem;
+    }
+
+    .capture-result {
+        max-width: 30%;
+    }
+
+        .capture-result h2 {
+            font-size: 0.9rem;
+        }
+
+        .capture-result.second-place .capture-podium-block {
+            height: 80px;
+        }
+
+        .capture-result.first-place .capture-podium-block {
+            height: 130px;
+        }
+
+        .capture-result.third-place .capture-podium-block {
+            height: 55px;
+        }
+
+    .capture-podium-number {
+        font-size: 1.75rem;
+    }
+
+    .capture-result.first-place .capture-podium-number {
+        font-size: 2.5rem;
+    }
+}
+
+/* =========================================================
+   Mobile
+   ========================================================= */
+
+@media (max-width: 700px) {
+
+    /* ---------- Top Results ---------- */
+
     .top-results {
         grid-template-columns: 1fr;
         gap: 2rem;
@@ -136,16 +598,25 @@
                 margin-top: 0.5rem;
             }
 
+
+    /* ---------- Results Table ---------- */
+
     .results-table-container {
         margin-top: 1.5rem;
     }
 
     .results-table th,
-    .results-table td {
+    .results-table td,
+    .capture-table th,
+    .capture-table td {
         padding: 0.6rem 0.5rem;
     }
 
-    .results-table .rank {
-        width: 3rem;
+
+    /* ---------- Table Row Images ---------- */
+
+    .results-table tbody tr,
+    .capture-table tbody tr {
+        height: 65px;
     }
 }

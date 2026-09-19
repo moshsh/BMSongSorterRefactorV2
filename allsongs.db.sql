@@ -1,14 +1,20 @@
 BEGIN TRANSACTION;
-CREATE TABLE IF NOT EXISTS "songs" (
-	"id"	INTEGER,
-	"Album"	VARCHAR(255),
-	"Track_Number"	INTEGER,
-	"Title"	VARCHAR(255) NOT NULL,
-	"Lyrics"	VARCHAR(255),
-	"Music"	VARCHAR(255),
-	"Arrangement"	VARCHAR(255),
-	"Duration"	VARCHAR(255) NOT NULL,
-	PRIMARY KEY("id")
+CREATE TABLE IF NOT EXISTS albums (
+    "Album" VARCHAR(255) PRIMARY KEY,
+    "Image" VARCHAR(255),
+    "isGroup" BOOLEAN
+);
+
+CREATE TABLE IF NOT EXISTS songs (
+    "id" INTEGER PRIMARY KEY,
+    "Album" VARCHAR(255),
+    "Track_Number" INTEGER,
+    "Title" VARCHAR(255) NOT NULL,
+    "Lyrics" VARCHAR(255),
+    "Music" VARCHAR(255),
+    "Arrangement" VARCHAR(255),
+    "Duration" VARCHAR(255) NOT NULL,
+    FOREIGN KEY ("Album") REFERENCES albums("Album")
 );
 CREATE TABLE IF NOT EXISTS "songs_images" (
 	"id"	INTEGER,
@@ -20,6 +26,14 @@ CREATE TABLE IF NOT EXISTS "songs_videos" (
 	"Video"	VARCHAR(255),
 	FOREIGN KEY("id") REFERENCES "songs"("id")
 );
+
+INSERT INTO "albums" VALUES ('BABYMETAL','/img/bm01.jpg',0);
+INSERT INTO "albums" VALUES ('METAL RESISTANCE','/img/mr01.jpg',0);
+INSERT INTO "albums" VALUES ('METAL GALAXY','/img/bm_mg.jpg',0);
+INSERT INTO "albums" VALUES ('THE OTHER ONE','/img/TOO.jpg',0);
+INSERT INTO "albums" VALUES ('METAL FORTH','/img/MetalForth.jpg',0);
+INSERT INTO "albums" VALUES ('Collabs','/img/collabs.jpg',1);
+INSERT INTO "albums" VALUES ('Covers','/img/covers.jpg',1);
 INSERT INTO "songs" VALUES (0,'BABYMETAL',1,'Babymetal Death','KITSUNE OF METAL GOD','KITSUNE OF METAL GOD','Yuyoyuppe','05:46');
 INSERT INTO "songs" VALUES (1,'BABYMETAL',2,'Megitsune (メギツネ)','MK-METAL,Norimetal','Norimetal','Yuyoyuppe','04:07');
 INSERT INTO "songs" VALUES (2,'BABYMETAL',3,'Gimme Chocolate!! (ギミチョコ！！)','MK-METAL,Kxbxmetal','Takeshi Ueda','Ueda','03:50');
@@ -82,14 +96,14 @@ INSERT INTO "songs" VALUES (58,'METAL FORTH',8,'Algorism',NULL,'ALGO-METAL,NORiM
 INSERT INTO "songs" VALUES (59,'METAL FORTH',9,'METALI!! (feat. Tom Morello)',NULL,'METAL-NIKI,RYU-METAL,NORiMETAL','MEGMETAL','03:28');
 INSERT INTO "songs" VALUES (60,'METAL FORTH',10,'White Flame ー白炎ー','SU-METAL','T-METAL,KISTUNE OF METAL GOD,Mish-Mosh','tatsuoMETAL,kyotoMETAL','04:25');
 INSERT INTO "songs_images" VALUES (0,'/img/bm01.jpg');
-INSERT INTO "songs_images" VALUES (1,'https://www.asmart.jp/images/product/10005673/Lh4RDko5xtMiAphEHTgccD7uk7eawtRM.jpg');
+INSERT INTO "songs_images" VALUES (1,'/img/akatsuki.jpg');
 INSERT INTO "songs_images" VALUES (2,'/img/bm01.jpg');
 INSERT INTO "songs_images" VALUES (3,'/img/bm01.jpg');
-INSERT INTO "songs_images" VALUES (4,'https://www.asmart.jp/images/product/10005673/Lh4RDko5xtMiAphEHTgccD7uk7eawtRM.jpg');
-INSERT INTO "songs_images" VALUES (5,'https://www.asmart.jp/images/product/10004495/NmL5uDNxYFwvFfKSfAWW5R1qvK9VwWkT.jpg');
-INSERT INTO "songs_images" VALUES (11,'https://www.asmart.jp/images/product/10004801/wJacTpEXdCMX8QqnCvnyJsZ7Q5366jvy.jpg');
-INSERT INTO "songs_images" VALUES (12,'https://www.asmart.jp/images/product/10005112/qQQaT6hxxsKN1e75rocXhsbffiBYzJFZ.jpg');
-INSERT INTO "songs_images" VALUES (34,'https://www.asmart.jp/images/product/10018260/Xdj74kxKVw3Qka1xszuoBMPmqhUCfwoQ.jpg');
+INSERT INTO "songs_images" VALUES (4,'/img/akatsuki.jpg');
+INSERT INTO "songs_images" VALUES (5,'/img/ddm.jpg');
+INSERT INTO "songs_images" VALUES (11,'/img/hedoban.jpg');
+INSERT INTO "songs_images" VALUES (12,'/img/idz.jpg');
+INSERT INTO "songs_images" VALUES (34,'/img/distortion2.jpg');
 INSERT INTO "songs_videos" VALUES (0,'https://www.youtube.com/watch?v=DHA_HuGA-Mc');
 INSERT INTO "songs_videos" VALUES (1,'https://www.youtube.com/watch?v=cK3NMZAUKGw');
 INSERT INTO "songs_videos" VALUES (2,'https://www.youtube.com/watch?v=WIKqgE4BwAY');

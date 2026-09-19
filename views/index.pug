@@ -19,40 +19,34 @@ html(lang="ja")
       .divider
 
       p.tagline
-        | Enter the arena where crushing riffs, blazing solos, and legendary warriors collide.
+        | One question has puzzled the greatest thinkers for time immemorial...
         br
-        | Only the strongest metal champion will stand victorious.
+        | JUST WHAT ... IS THE BEST BABYMETAL SONG???
 
       .btns
         a.btn.primary#startTournament(href="#") ⚔ Enter Tournament
-        a.btn.secondary(href="#") 🎸 Hall of Champions
 
-      -
-        const cards = [
-          { name: "BABYMETAL", image: "/img/bm01.jpg" },
-          { name: "METAL RESISTANCE", image: "/img/mr01.jpg" },
-          { name: "METAL GALAXY", image: "/img/bm_mg.jpg" },
-          { name: "THE OTHER ONE", image: "/img/TOO.jpg" },
-          { name: "METAL FORTH", image: "/img/MetalForth.jpg" },
-          { name: "Collabs", image: "/img/collabs.jpg" },
-          { name: "Covers", image: "/img/covers.jpg" }
-        ]
       - const rowSize = 5
 
       .card-grid
-        each rowStart in Array.from({ length: Math.ceil(cards.length / rowSize) }, (_, i) => i * rowSize)
-          .card-row
-            input.row-select(type="checkbox")
+          each rowStart in Array.from({ length: Math.ceil(categories.length / rowSize) }, (_, i) => i * rowSize)
+            .card-row
+              input.row-select(type="checkbox")
 
-            .row-cards
-              each song in cards.slice(rowStart, rowStart + rowSize)
+              .row-cards
+                each category in categories.slice(rowStart, rowStart + rowSize)
                   hover-tilt(tilt-factor="1.3" scale-factor="1.1")
-                    .card(data-song=song.name)
-                      img(src=song.image alt=song.name)
+                    .card(
+                      data-category=category.name
+                      data-category-type=category.type
+                    )
+                      img(src=category.image alt=category.name)
                       .card-name
-                        | #{song.name}
+                        | #{category.name}
 
     script(type="module" src="/js/hover-tilt.js")
+    script.
+      const categories = !{JSON.stringify(categories)};
 
     script.
       // Row checkbox selects/deselects all cards
@@ -68,21 +62,22 @@ html(lang="ja")
 
       
       document.querySelectorAll(".card").forEach(card => {
-        card.addEventListener("click", () => {
-          card.classList.toggle("selected");
+          card.addEventListener("click", () => {
+            card.classList.toggle("selected");
+          });
         });
-      });
-    script.
-      document.querySelector("#startTournament").addEventListener("click", event => {
-        event.preventDefault();
 
-        const selectedCategories = [...document.querySelectorAll(".card.selected")]
+        document.querySelector("#startTournament").addEventListener("click", event => {
+          event.preventDefault();
+
+          const selectedCategories = [...document.querySelectorAll(".card.selected")]
           .map(card => ({
-              name: card.dataset.song
+            name: card.dataset.category,
+            type: card.dataset.categoryType
           }));
 
         if (selectedCategories.length < 1) {
-          alert("Select at least one album/category!");
+          alert("Select at least one category!");
           return;
         }
 
@@ -94,12 +89,37 @@ html(lang="ja")
           finished: false
         };
 
-        const encoded = btoa(JSON.stringify(state))
-          .replace(/\+/g, "-")
-          .replace(/\//g, "_")
-          .replace(/=+$/, "");
+        const albums = categories
+          .filter(category => category.type === "album")
+          .map(category => category.name);
 
-        window.location.href = `/sort/${encoded}?start=true`;
-      });    
+        const selectedAlbumNames = state.categories
+          .filter(category => category.type === "album")
+          .map(category => category.name);
+
+        const selectedGroups = state.categories
+          .filter(category => category.type === "group")
+          .map(category => category.name);
+
+        // If every album is selected, replace the individual albums
+        // with "allAlbums", while keeping the selected groups.
+        const allAlbumsSelected =
+          albums.length > 0 &&
+          albums.every(album => selectedAlbumNames.includes(album));
+
+        if (allAlbumsSelected) {
+          state.categories = [
+            "allAlbums",
+            ...selectedGroups
+          ];
+        }
+
+          const encoded = btoa(JSON.stringify(state))
+            .replace(/\+/g, "-")
+            .replace(/\//g, "_")
+            .replace(/=+$/, "");
+
+          window.location.href = `/sort/${encoded}?start=true`;
+        });
     footer
       | 鋼 • 炎 • 栄光

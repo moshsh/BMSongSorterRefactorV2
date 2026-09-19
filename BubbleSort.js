@@ -20,28 +20,121 @@ class BubbleSort {
         if (this.state.finished) {
             return null;
         }
-        console.log('getCC called, CC is: ');
-        console.dir(this.state, { depth: 5 });
-        let leftId = this.state.songs[this.state.j];
-        let rightId = this.state.songs[this.state.j + 1];
-        console.log("leftId:", leftId);
-        console.log("rightId:", rightId);
-        console.log(typeof leftId);
-        console.log(typeof rightId);
-        return {
-            left: {
-                id: leftId,
-                name: db.getSongName(leftId),
-                image: db.getSongImage(leftId),
-                index: this.state.j
-            },
-            right: {
-                id: rightId,
-                name: db.getSongName(rightId),
-                image: db.getSongImage(rightId),
-                index: this.state.j + 1
+        if (this.state.additionalSongs === undefined) {
+            console.log('getCC called, CC is: ');
+            console.dir(this.state, { depth: 5 });
+            let leftId = this.state.songs[this.state.j];
+            let rightId = this.state.songs[this.state.j + 1];
+            console.log("leftId:", leftId);
+            console.log("rightId:", rightId);
+            console.log(typeof leftId);
+            console.log(typeof rightId);
+            return {
+                left: {
+                    id: leftId,
+                    name: db.getSongName(leftId),
+                    image: db.getSongImage(leftId),
+                    index: this.state.j
+                },
+                right: {
+                    id: rightId,
+                    name: db.getSongName(rightId),
+                    image: db.getSongImage(rightId),
+                    index: this.state.j + 1
+                }
+            };
+        } else {
+            //--Additional Songs Flow --//
+
+            if (this.state.binaryPhase === "start") {
+                this.state.binaryKey =
+                    this.state.additionalSongs[this.state.binaryIteration];
+
+                this.state.binaryLeft = 0;
+                this.state.binaryRight = this.state.songs.length;
+                this.state.binaryPhase = "search";
             }
-        };
+
+            if (this.state.binaryPhase === "search") {
+
+                // Need a comparison from the user
+                if (this.state.binaryComparisonResult === undefined) {
+                    this.state.binaryMid = Math.floor(
+                        (this.state.binaryLeft + this.state.binaryRight) / 2
+                    );
+
+                    const a = this.state.songs[this.state.binaryMid];
+                    const b = this.state.binaryKey;
+
+                    return {
+                        left: {
+                            id: a,
+                            name: db.getSongName(a),
+                            image: db.getSongImage(a)
+                        },
+                        right: {
+                            id: b,
+                            name: db.getSongName(b),
+                            image: db.getSongImage(b)
+                        }
+                    };
+                }
+
+                // User says: songs[mid] <= key
+                if (this.state.binaryComparisonResult === "lessOrEqual") {
+                    this.state.binaryLeft = this.state.binaryMid + 1;
+                }
+
+                // User says: songs[mid] > key
+                else if (this.state.binaryComparisonResult === "greater") {
+                    this.state.binaryRight = this.state.binaryMid;
+                }
+
+                // Comparison has been consumed
+                this.state.binaryComparisonResult = undefined;
+
+                // Binary search is finished
+                if (this.state.binaryLeft >= this.state.binaryRight) {
+                    this.state.binaryInsertAt = this.state.binaryLeft;
+                    this.state.binaryPhase = "insert";
+
+                    return this.binarySortStep();
+                }
+
+                // Ask for the next comparison
+                return this.binarySortStep();
+            }
+
+            if (this.state.binaryPhase === "insert") {
+                const key = this.state.binaryKey;
+
+                // Make room for the additional song
+                this.state.songs.splice(
+                    this.state.binaryInsertAt,
+                    0,
+                    key
+                );
+
+                // Move to the next additional song
+                this.state.binaryIteration++;
+
+                this.state.binaryPhase = "start";
+
+                // All additional songs have been inserted
+                if (
+                    this.state.binaryIteration >=
+                    this.state.additionalSongs.length
+                ) {
+                    this.state.binaryPhase = "done";
+
+                    return {
+                        done: true
+                    };
+                }
+
+                return this.binarySortStep();
+            }
+        }
     }
 
     /**
@@ -72,16 +165,11 @@ class BubbleSort {
             next.songs[roundNumber] = rightSongId;
             next.songs[roundNumber + 1] = leftSongId;
             next.swapped = true;
-        } else {
-            next.swapped = false;
         }
-
-        next.j = roundNumber + 1;
-
 
         const end = next.songs.length - 1 - next.i;
 
-        if (next.j >= end) {
+        if (roundNumber + 1 >= end) {
             if (!next.swapped) {
                 next.finished = true;
             } else {
@@ -89,6 +177,8 @@ class BubbleSort {
                 next.j = 0;
                 next.swapped = false;
             }
+        } else {
+            next.j++;
         }
         this.state = next;
         return next;
@@ -131,10 +221,13 @@ class BubbleSort {
         console.log("load state called with start = " + start);
         console.dir(state, { depth: 5 });
 
-        const names = state.categories.map(category => category.name);       
+               
         if (start) {
             console.log('start scenario encountered, start is ' + start)
-            state.songs = db.getSongIds(names);
+            state.songs = db.getSongIds(state.categories);
+            if (state.songs.length == 0) {
+                throw new Error('No songs found in category ' + state.categories[0]);
+            }
             state.record = [];
         }
         console.log('passed songs and record intialiser')
