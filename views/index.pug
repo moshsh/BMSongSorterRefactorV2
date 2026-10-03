@@ -49,11 +49,18 @@ html(lang="ja")
       const categories = !{JSON.stringify(categories)};
 
     script.
-      // Row checkbox selects/deselects all cards
       document.querySelectorAll(".row-select").forEach(box => {
-        box.addEventListener("change", () => {
-          const row = box.closest(".card-row");
+        // Reset checkbox on page load
+        box.checked = false;
 
+        const row = box.closest(".card-row");
+
+        // Also make sure cards start unselected
+        row.querySelectorAll(".card").forEach(card => {
+          card.classList.remove("selected");
+        });
+
+        box.addEventListener("change", () => {
           row.querySelectorAll(".card").forEach(card => {
             card.classList.toggle("selected", box.checked);
           });
