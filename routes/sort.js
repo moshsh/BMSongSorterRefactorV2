@@ -1,8 +1,7 @@
 ﻿var express = require('express');
 var router = express.Router();
 const BubbleSort = require('../BubbleSort');
-const Database = require("../Database");
-let sorter;
+const Database = require('../Database');
 
 // Render sort page
 router.get('/', function (req, res) {
@@ -13,53 +12,83 @@ router.get('/', function (req, res) {
 
 // BubbleSort API
 router.get('/:state', function (req, res) {
-    let start = req.query.start === 'true';
+    const start = req.query.start === 'true';
+
     console.log('Sort page accessed, start = ' + start);
-    let json = Buffer
-        .from(req.params.state, "base64url")
-        .toString("utf8");
-    let parsedJson = JSON.parse(json);
-    console.log('Json parsed: ');
-    console.dir(parsedJson, { depth: 5 });
-    if (start) {
-        try {
-            sorter = new BubbleSort(parsedJson, start);
-            console.log('Sort page accessed, new Bubblesort complete with start = ' + start + ', sorter is: ')
-            console.dir(sorter, { depth: 5 });
-        } catch (err) {
-            console.error(err.stack);
-            return res.render('error');
-        }
-    } else {
-        console.log('Sort page accessed, new Bubblesort called with start = ' + start + ', sorter is: ')
+
+    let sorter;
+
+    try {
+        // Decode state supplied in the URL
+        const json = Buffer
+            .from(req.params.state, "base64url")
+            .toString("utf8");
+
+        const parsedJson = JSON.parse(json);
+
+        console.log('Json parsed:');
+        console.dir(parsedJson, { depth: 5 });
+
+        // Create a NEW sorter for this request.
+        // No global sorter is shared between users.
+        sorter = new BubbleSort(parsedJson, start);
+
+        console.log(
+            'BubbleSort created successfully, start = ' + start
+        );
+
         console.dir(sorter, { depth: 5 });
-        if (sorter === undefined) {
-            sorter = new BubbleSort(parsedJson, false);
-        } else {
-            sorter = new BubbleSort(sorter.state, false);
-        }
-        
+
+    } catch (err) {
+        console.error(err.stack);
+        return res.render('error');
     }
 
+    // ---------------------------------------------------------
+    // Check whether the sort has finished
+    // ---------------------------------------------------------
+
     if (sorter.isFinished()) {
-        console.log('sorter is determined to be finished, sorter.state.record.length is ' + sorter.state.record.length);
-        if (sorter.state.record.length > 0) {
+
+        console.log(
+            'Sorter is determined to be finished, ' +
+            'sorter.state.record.length is ' +
+            (sorter.state.record?.length ?? 0)
+        );
+
+        // If there are records from the previous pass,
+        // clear them and redirect with the updated state.
+        if (sorter.state.record?.length > 0) {
+
             sorter.state.record = [];
-            let serialized = sorter.serialize();
-            state = Buffer
+
+            const serialized = sorter.serialize();
+
+            const state = Buffer
                 .from(serialized)
                 .toString("base64url");
-            res.redirect(`/sort/${state}`);
+
+            return res.redirect(`/sort/${state}`);
         }
 
         const names = sorter.state.categories;
-        
-        let latestSongList = Database.getSongIds(names);
-        let additionalSongs = latestSongList.filter(x => !sorter.state.songs.includes(x));
-        if (additionalSongs.length > 0) {            
-            console.log('New Songs Detected... ' + additionalSongs)
+
+        // Check whether the database contains any new songs
+        const latestSongList = Database.getSongIds(names);
+
+        const additionalSongs = latestSongList.filter(
+            x => !sorter.state.songs.includes(x)
+        );
+
+        if (additionalSongs.length > 0) {
+
+            console.log(
+                'New Songs Detected... ' + additionalSongs
+            );
+
             sorter.state.finished = false;
             sorter.state.additionalSongs = additionalSongs;
+
             sorter.state.binaryIteration = 1;
             sorter.state.binaryKey = null;
             sorter.state.binaryLeft = 0;
@@ -67,115 +96,158 @@ router.get('/:state', function (req, res) {
             sorter.state.binaryMid = null;
             sorter.state.binaryInsertAt = null;
             sorter.state.binaryPhase = "start";
+
         } else {
+
+            // -------------------------------------------------
+            // Final results
+            // -------------------------------------------------
+
             let songs = sorter.getSortedSongs();
             songs = songs.reverse();
+
             console.log("Results #1");
-            let results = songs.map(id => ({
+
+            const results = songs.map(id => ({
                 id,
                 name: Database.getSongName(id),
                 image: Database.getSongImage(id),
                 album: Database.getSongAlbum(id)
             }));
+
             console.dir(results, { depth: 5 });
+
             return res.render('results', {
                 title: "天下一メタル武道会",
                 songs: results
             });
         }
     }
+
+    // ---------------------------------------------------------
+    // Determine current comparison
+    // ---------------------------------------------------------
+
     let comparison = null;
+
     if (sorter.state.additionalSongs === undefined) {
+
         comparison = sorter.getCurrentComparison();
-        console.log('current comparison retrieved successfully...');
-        console.dir(sorter, { depth: 5 });
+
+        console.log(
+            'Current comparison retrieved successfully...'
+        );
+
         console.dir(comparison, { depth: 5 });
-        console.log('checking if comparison has been made before...');
-        let left = sorter.state.record?.[comparison.left.id]?.[comparison.right.id];
-        let right = sorter.state.record?.[comparison.right.id]?.[comparison.left.id];
+
+        // Check whether this comparison has already been made
+        console.log(
+            'Checking if comparison has been made before...'
+        );
+
+        const left = sorter.state.record?.[
+            comparison.left.id
+        ]?.[
+            comparison.right.id
+        ];
+
+        const right = sorter.state.record?.[
+            comparison.right.id
+        ]?.[
+            comparison.left.id
+        ];
 
         if (left !== undefined) {
-            console.log('Determined that comparison has already been made (left record == ' + left + ') ...');
-            console.dir(sorter, { depth: 5 });
-            sorter = sorter.choose(left);
 
-            //let serialized = sorter.serialize();
+            console.log(
+                'Determined that comparison has already been made ' +
+                '(left record == ' + left + ')'
+            );
 
-            //console.log("serialized:");
-            //console.log(serialized);
-            //console.log("type:", typeof serialized);
-            //console.log("isBuffer:", Buffer.isBuffer(serialized));
+            sorter.choose(left);
 
-            //let state = Buffer
-            //    .from(serialized)
-            //    .toString("base64url");
+            console.log(
+                'Sorter state after using previous left result:'
+            );
 
-            console.log("encoded state:", sorter.state);
+            console.dir(sorter.state, { depth: 5 });
 
-            //let decoded = Buffer
-            //    .from(sorter.state, "base64url")
-            //    .toString("utf8");
-
-            //console.log("decoded state:", decoded);
+            const serialized = sorter.serialize();
 
             return res.render('sort', {
                 title: "天下一メタル武道会",
                 comparison,
-                state: sorter.state
+                state: serialized
             });
+
         } else if (right !== undefined) {
-            console.log('Determined that comparison has already been made (right record == ' + right + ') ...');
-            console.dir(sorter, { depth: 5 });
-            sorter = sorter.choose(right);
 
-            //let serialized = sorter.serialize();
+            console.log(
+                'Determined that comparison has already been made ' +
+                '(right record == ' + right + ')'
+            );
 
-            //console.log("serialized:");
-            //console.log(serialized);
-            //console.log("type:", typeof serialized);
-            //console.log("isBuffer:", Buffer.isBuffer(serialized));
+            sorter.choose(right);
 
-            //let state = Buffer
-            //    .from(serialized)
-            //    .toString("base64url");
+            console.log(
+                'Sorter state after using previous right result:'
+            );
 
-            console.log("encoded state:", sorter.state);
+            console.dir(sorter.state, { depth: 5 });
 
-            //let decoded = Buffer
-            //    .from(sorter.state, "base64url")
-            //    .toString("utf8");
-
-            //console.log("decoded state:", decoded);
+            const serialized = sorter.serialize();
 
             return res.render('sort', {
                 title: "天下一メタル武道会",
                 comparison,
-                state: sorter.state
+                state: serialized
             });
         }
+
     } else {
-        //---- Additional Songs flow --- //
-        if (sorter.state.binaryIteration >= sorter.state.songs.length) {
+
+        // -----------------------------------------------------
+        // Additional Songs Flow
+        // -----------------------------------------------------
+
+        if (
+            sorter.state.binaryIteration >=
+            sorter.state.songs.length
+        ) {
+
             sorter.state.finished = true;
+
             let songs = sorter.getSortedSongs();
             songs = songs.reverse();
+
             console.log("Results #2");
-            let results = songs.map(id => ({
+
+            const results = songs.map(id => ({
                 id,
                 name: Database.getSongName(id),
                 image: Database.getSongImage(id),
                 album: Database.getSongAlbum(id)
             }));
+
             return res.render('results', {
                 title: "天下一メタル武道会",
                 songs: results
             });
         }
-        comparison = sorter.getCurrentComparison();
-    }   
 
-    let newState = sorter.serialize();
-    console.log('about to render new sort page with new state: ' + newState);
+        comparison = sorter.getCurrentComparison();
+    }
+
+    // ---------------------------------------------------------
+    // Render next comparison
+    // ---------------------------------------------------------
+
+    const newState = sorter.serialize();
+
+    console.log(
+        'About to render new sort page with new state: ' +
+        newState
+    );
 
     res.render('sort', {
         title: "天下一メタル武道会",
@@ -184,23 +256,71 @@ router.get('/:state', function (req, res) {
     });
 });
 
+
+// -------------------------------------------------------------
+// Choose API
+// -------------------------------------------------------------
+
 router.post("/choose", (req, res) => {
+
     const leftWins =
         req.body.leftWins === true ||
         req.body.leftWins === "true";
 
-    sorter.choose(leftWins);
+    let sorter;
 
-    const serialized = sorter.serialize();
-    const state = Buffer
-        .from(serialized)
-        .toString("base64url");
+    try {
 
-    const redirect = `/sort/${state}`;
+        /*
+         * The state now comes from the client rather than
+         * from a global server-side BubbleSort instance.
+         */
+        let state = req.body.state;
 
-    console.log("redirect:", redirect);
+        // If state arrived as a JSON string, parse it.
+        if (typeof state === "string") {
+            state = JSON.parse(state);
+        }
 
-    res.json({ redirect });
+        console.log("Choose request received:");
+        console.dir({
+            leftWins,
+            state
+        }, { depth: 5 });
+
+        // Create a fresh sorter for this request
+        sorter = new BubbleSort(state, false);
+
+        // Apply the user's choice
+        sorter.choose(leftWins);
+
+        // Serialize updated state
+        const serialized = sorter.serialize();
+
+        const stateEncoded = Buffer
+            .from(serialized)
+            .toString("base64url");
+
+        const redirect = `/sort/${stateEncoded}`;
+
+        console.log("redirect:", redirect);
+
+        res.json({
+            redirect
+        });
+
+    } catch (err) {
+
+        console.error(
+            'Error processing /choose:',
+            err.stack
+        );
+
+        return res.status(400).json({
+            error: 'Invalid sort state'
+        });
+    }
 });
+
 
 module.exports = router;

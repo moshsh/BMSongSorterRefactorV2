@@ -14,8 +14,10 @@ class DB {
         );
 
         const otherNames = categories
-            .filter(category => category !== "allAlbums" && category.name !== "allAlbums")
-            .map(category => category.name);
+            .filter(
+                category => category !== "allAlbums" && category.name !== "allAlbums"
+            )
+            .map(category => typeof category === "string" ? category : category.name);
 
         let query;
         let params = [];
@@ -48,7 +50,10 @@ class DB {
                 return [];
             }
 
-            const albumNames = categories.map(category => category.name);
+            const albumNames = categories.map(
+                category => typeof category === "string" ? category : category.name
+            );
+
             const placeholders = albumNames.map(() => "?").join(", ");
 
             query = `

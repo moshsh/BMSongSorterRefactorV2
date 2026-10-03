@@ -40,7 +40,8 @@ html(lang="ja")
               hover-tilt(tilt-factor="1.3" scale-factor="1.1")
                 .card.sort-card
                   img(src=comparison.right.image alt=comparison.right.name)
-    
+    //- Current BubbleSort state, needed when choosing a song
+    input#sort-state(type="hidden" value=state)    
     script(type="module" src="/js/sort-client.js")
     script(type="module" src="/js/hover-tilt.js")
 

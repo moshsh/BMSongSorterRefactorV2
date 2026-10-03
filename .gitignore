@@ -372,3 +372,4 @@ CHANGELOG.md
 *.sln
 allsongs.db.sql
 allsongs_v2.db
+/.env
