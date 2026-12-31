@@ -96,12 +96,11 @@ for (let start = 0; start < ALBUMS.length; start += ROW) {
         const tilt = document.createElement("hover-tilt");
         tilt.setAttribute("tilt-factor", "1.3");
         tilt.setAttribute("scale-factor", "1.1");
-        tilt.innerHTML = '<div class="card" role="button" tabindex="0"><img><div class="card-name"></div></div>';
+        tilt.innerHTML = '<div class="card" role="button" tabindex="0"><img></div>';
         const card = tilt.firstChild;
         card.dataset.category = album.name;
         card.querySelector("img").src = album.image;
         card.querySelector("img").alt = album.name;
-        card.querySelector(".card-name").textContent = album.name;
         card.onclick = () => card.classList.toggle("selected");
         card.onkeydown = e => {
             if (e.key === "Enter" || e.key === " ") {
